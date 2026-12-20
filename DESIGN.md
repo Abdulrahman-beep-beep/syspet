@@ -96,6 +96,9 @@ AbdulrahmnaKarim:
 
 
 
+D. Extra Metric 
+usb devices entries: It counts connected usb devices to spot hardware changes.
+Mood: scared (if a new unknown usb device shows up)
 
-D. Extra Metric (TBD / senses)------------------------brain/senses
+
 E. Report Style (TBD / face)--------------------------faces
