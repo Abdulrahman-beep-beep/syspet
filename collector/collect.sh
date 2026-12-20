@@ -5,7 +5,13 @@ INTERVAL=5
 PROC_DIR=/proc          
 DISK_PATH=/       
 DATA_DIR=./data                    
-HISTORY_FILE="$DATA_DIR/history.csv"     
+HISTORY_FILE="$DATA_DIR/history.csv"  
+# Thresholds (هنعدلهم بعد الـ stress diary)
+CPU_TIRED=85
+MEM_ALERT=85
+DISK_LOW_GB=10
+TEMP_FEVER=80
+CPU_SLEEP=15   
 
 #CPU %
 get_cpu() {
@@ -61,6 +67,35 @@ get_usb() {
 
 
 
+
+#Mood and alert (priority order: first match wins)
+# usage: get_mood cpu mem disk temp extra
+get_mood() {
+  local cpu=$1 mem=$2 disk=$3 temp=$4 extra=$5
+
+  if [ "$extra" -ge 1 ]; then
+    echo "scared,usb_new"
+  elif awk -v t="$temp" -v th="$TEMP_FEVER" 'BEGIN{exit !(t >= th)}'; then
+    echo "feverish,temp_high"
+  elif awk -v c="$cpu" -v th="$CPU_TIRED" 'BEGIN{exit !(c >= th)}'; then
+    echo "tired,cpu_high"
+  elif awk -v d="$disk" -v th="$DISK_LOW_GB" 'BEGIN{exit !(d < th)}'; then
+    echo "hungry,disk_low"
+  elif awk -v m="$mem" -v th="$MEM_ALERT" 'BEGIN{exit !(m >= th)}'; then
+    echo "happy,mem_high"
+  elif awk -v c="$cpu" -v th="$CPU_SLEEP" 'BEGIN{exit !(c < th)}'; then
+    echo "sleeping,none"
+  else
+    echo "happy,none"
+  fi
+}
+
+
+
+
+
+
+
 write_line() {
   mkdir -p "$DATA_DIR"
   
@@ -79,8 +114,10 @@ write_line() {
   load=$(get_load)
   temp=$(get_temp)
   extra=$(get_usb)
-  mood="happy"      
-  alert="none"      
+  local result
+  result=$(get_mood "$cpu" "$mem" "$disk" "$temp" "$extra")
+  mood=${result%%,*}
+  alert=${result##*,}      
 
   printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
     "$ts" "$iso" "$host" "$cpu" "$mem" "$disk" "$load" "$temp" "$extra" "$mood" "$alert" \
