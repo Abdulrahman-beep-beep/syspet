@@ -1,4 +1,13 @@
-A. Log Format (TBD / senses)--------------------------senses
+Log Format:
+Format: 
+     CSV with header (no spaces around commas)
+Order:
+      ts,iso_time,host,cpu_pct,mem_pct,disk_free_gb,load1,temp_c,extra,mood,alert
+Example:
+     ts,iso_time,host,cpu_pct,mem_pct,disk_free_gb,load1,temp_c,extra,mood,alert
+     1766250000,2026-12-20T21:20:00+02:00,syspet-vm,14.2,48.5,62.1,0.45,51.0,0,happy,none
+
+
 B. Thresholds (Provisional — pending stress diary)----guard-dog/brain
 
 
