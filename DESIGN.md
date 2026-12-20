@@ -8,9 +8,15 @@ Example:
      1766250000,2026-12-20T21:20:00+02:00,syspet-vm,14.2,48.5,62.1,0.45,51.0,0,happy,none
 
 
-B. Thresholds (Provisional — pending stress diary)----guard-dog/brain
+Thresholds:
 
-
+Scared         New unknown USB device appears (extra >= 1)
+Feverish       Temp reaches 80°C (temp_c >= 80)
+Tired          CPU reaches 85% (cpu_pct >= 85)
+Hungry         RAM reaches 85% (mem_pct >= 85)
+Worried        Free disk drops below 10 GB (disk_free_gb < 10)
+Sleeping       CPU stays under 15% (cpu_pct < 15)
+Happy          Everything else is normal 
 
 
 
@@ -96,7 +102,7 @@ AbdulrahmnaKarim:
 
 
 
-D. Extra Metric 
+Extra Metric: 
 usb devices entries: It counts connected usb devices to spot hardware changes.
 Mood: scared (if a new unknown usb device shows up)
 
