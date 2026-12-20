@@ -3,7 +3,9 @@
 #Config
 INTERVAL=5
 PROC_DIR=/proc          
-DISK_PATH=/             
+DISK_PATH=/       
+DATA_DIR=./data                    
+HISTORY_FILE="$DATA_DIR/history.csv"     
 
 #CPU %
 get_cpu() {
@@ -56,10 +58,32 @@ get_usb() {
   fi
 }
 
-#Test output
-echo "CPU:  $(get_cpu)%"
-echo "MEM:  $(get_mem)%"
-echo "DISK: $(get_disk) GB free"
-echo "LOAD: $(get_load)"
-echo "TEMP: $(get_temp)"
-echo "USB:  $(get_usb)"
+
+
+
+write_line() {
+  mkdir -p "$DATA_DIR"
+  
+  #if the file does not exist or empty write the header first
+  if [ ! -s "$HISTORY_FILE" ]; then
+    echo "ts,iso_time,host,cpu_pct,mem_pct,disk_free_gb,load1,temp_c,extra,mood,alert" >> "$HISTORY_FILE"
+  fi
+
+  local ts iso host cpu mem disk load temp extra mood alert
+  ts=$(date +%s)
+  iso=$(date -Iseconds)
+  host=$(hostname)
+  cpu=$(get_cpu)
+  mem=$(get_mem)
+  disk=$(get_disk)
+  load=$(get_load)
+  temp=$(get_temp)
+  extra=$(get_usb)
+  mood="happy"      
+  alert="none"      
+
+  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+    "$ts" "$iso" "$host" "$cpu" "$mem" "$disk" "$load" "$temp" "$extra" "$mood" "$alert" \
+    >> "$HISTORY_FILE"
+}
+write_line
