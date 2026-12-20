@@ -1,0 +1,10 @@
+ps
+head
+(udev-worker)
+wsl-pro-service
+systemd-udevd
+systemd
+systemd-journal
+chronyd
+systemd-resolve
+rsyslogd
