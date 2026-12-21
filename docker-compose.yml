@@ -1,0 +1,75 @@
+services:
+  collector:
+    build:
+      context: .
+      dockerfile: Dockerfile.collector
+    container_name: syspet-collector
+    restart: unless-stopped
+    environment:
+      INTERVAL: "5"
+      DATA_DIR: /data
+      HISTORY_FILE: /data/history.csv
+      ALERTS_FILE: /data/alerts.log
+      EVENTS_FILE: /data/events.log
+      PREDICTION_FILE: /data/prediction.json
+      PROC_DIR: /host/proc
+      TEMP_FILE: /host/sys/class/thermal/thermal_zone0/temp
+      DISK_PATH: /host/root
+    volumes:
+      - ./data:/data
+      - ./config:/app/config:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+
+  brain:
+    build:
+      context: .
+      dockerfile: Dockerfile.brain
+    container_name: syspet-brain
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      DATA_DIR: /data
+      HIST: /data/history.csv
+      OUT: /data/prediction.json
+      INTERVAL: "10"
+    volumes:
+      - ./data:/data
+      - ./config:/app/config:ro
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    container_name: syspet-web
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/usr/share/nginx/html/data:ro
+
+  guard:
+    build:
+      context: .
+      dockerfile: Dockerfile.collector
+    container_name: syspet-guard
+    restart: unless-stopped
+    command: ["/bin/bash", "/app/guard/guard.sh"]
+    environment:
+      DATA_DIR: /data
+      BASE_DIR: /tmp/guard-baseline
+      WHITELIST: /app/guard/whitelist.txt
+      FILES_LIST: /app/guard/files.list
+      INTERVAL: "10"
+    volumes:
+      - ./data:/data
+      - ./guard:/app/guard:ro
