@@ -1,19 +1,21 @@
 #!/bin/bash
 
-#Config
-INTERVAL=5
-PROC_DIR=/proc          
-DISK_PATH=/       
-DATA_DIR=./data                    
-HISTORY_FILE="$DATA_DIR/history.csv"  
-# Thresholds (هنعدلهم بعد الـ stress diary)
+# Config 
+INTERVAL=${INTERVAL:-5}
+PROC_DIR=${PROC_DIR:-/proc}
+DISK_PATH=${DISK_PATH:-/}
+DATA_DIR=${DATA_DIR:-./data}
+HISTORY_FILE=${HISTORY_FILE:-$DATA_DIR/history.csv}
+ALERTS_FILE=${ALERTS_FILE:-$DATA_DIR/alerts.log}
+
+# Thresholds 
 CPU_TIRED=85
 MEM_ALERT=85
 DISK_LOW_GB=10
 TEMP_FEVER=80
-CPU_SLEEP=15   
+CPU_SLEEP=15
 
-#CPU %
+# CPU %
 get_cpu() {
   read -r _ u1 n1 s1 i1 w1 q1 sq1 st1 _ < "$PROC_DIR/stat"
   sleep 1
@@ -30,32 +32,32 @@ get_cpu() {
   awk -v t="$dtotal" -v i="$didle" 'BEGIN { printf "%.1f", (t - i) * 100 / t }'
 }
 
-#Memory %
+# Memory %
 get_mem() {
   awk '/MemTotal/ {t=$2} /MemAvailable/ {a=$2} END { printf "%.1f", (t - a) * 100 / t }' "$PROC_DIR/meminfo"
 }
 
-#Disk free (GB)
+# Disk free (GB)
 get_disk() {
   df -BG "$DISK_PATH" | awk 'NR==2 {gsub("G","",$4); print $4}'
 }
 
-#Load average (1 min)
+# Load average (1 min)
 get_load() {
   awk '{print $1}' "$PROC_DIR/loadavg"
 }
 
-#Temperature (°C)
+# Temperature (C)
 get_temp() {
   local f=/sys/class/thermal/thermal_zone0/temp
   if [ -r "$f" ]; then
     awk '{printf "%.1f", $1/1000}' "$f"
   else
-    echo "0"     
+    echo "0"
   fi
 }
 
-#USB count (extra metric)
+# USB count (extra metric)
 get_usb() {
   if command -v lsusb >/dev/null 2>&1; then
     lsusb 2>/dev/null | wc -l
@@ -64,11 +66,7 @@ get_usb() {
   fi
 }
 
-
-
-
-
-#Mood and alert (priority order: first match wins)
+# Mood and alert (priority order: first match wins)
 # usage: get_mood cpu mem disk temp extra
 get_mood() {
   local cpu=$1 mem=$2 disk=$3 temp=$4 extra=$5
@@ -90,21 +88,16 @@ get_mood() {
   fi
 }
 
-
-
-
-
-
-
+# Collect all metrics and write one CSV line (+ alert line if needed)
 write_line() {
   mkdir -p "$DATA_DIR"
-  
-  #if the file does not exist or empty write the header first
+
+  # if the file does not exist or is empty, write the header first
   if [ ! -s "$HISTORY_FILE" ]; then
     echo "ts,iso_time,host,cpu_pct,mem_pct,disk_free_gb,load1,temp_c,extra,mood,alert" >> "$HISTORY_FILE"
   fi
 
-  local ts iso host cpu mem disk load temp extra mood alert
+  local ts iso host cpu mem disk load temp extra mood alert result
   ts=$(date +%s)
   iso=$(date -Iseconds)
   host=$(hostname)
@@ -114,13 +107,23 @@ write_line() {
   load=$(get_load)
   temp=$(get_temp)
   extra=$(get_usb)
-  local result
   result=$(get_mood "$cpu" "$mem" "$disk" "$temp" "$extra")
   mood=${result%%,*}
-  alert=${result##*,}      
+  alert=${result##*,}
+
+  if [ "$alert" != "none" ]; then
+    echo "$iso [$mood] $alert cpu=$cpu mem=$mem disk=$disk temp=$temp" >> "$ALERTS_FILE"
+  fi
 
   printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
     "$ts" "$iso" "$host" "$cpu" "$mem" "$disk" "$load" "$temp" "$extra" "$mood" "$alert" \
     >> "$HISTORY_FILE"
 }
-write_line
+
+# Main loop
+while true; do
+  write_line
+  echo "$(date +%T) wrote a line"
+  sleep "$INTERVAL"
+done
+EOF
