@@ -1,26 +1,22 @@
-FROM debian:bookworm-slim
+FROM alpine:3.21
 
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends iproute2 procps \
-    && rm -rf /var/lib/apt/lists/*
-
-
-RUN useradd -r -u 1001 guard
+RUN apk add --no-cache bash gawk coreutils \
+    && adduser -D -u 10001 -h /app syspet
 
 WORKDIR /app
-COPY guard.sh files.list whitelist.txt ./guard/
-COPY sample/ ./guard/sample/
 
+COPY --chown=syspet:syspet brain/run.sh ./run.sh
+COPY --chown=syspet:syspet brain/prediction.sh ./prediction.sh
+RUN sed -i 's/\r$//' /app/run.sh /app/prediction.sh \
+    && chmod 0755 /app/run.sh /app/prediction.sh
 
-RUN sed -i 's/\r$//' guard/guard.sh guard/files.list guard/whitelist.txt guard/sample/*.sh \
-    && chmod +x guard/guard.sh guard/sample/*.sh
+ENV CONF=/config/thresholds.env \
+    HIST=/data/history.csv \
+    OUT=/data/prediction.json \
+    DATA_DIR=/data \
+    INTERVAL=10 \
+    TMPDIR=/tmp
 
+USER 10001:10001
 
-ENV DATA_DIR=/data \
-    BASE_DIR=/data/baseline
-
-
-
-USER guard
-CMD ["./guard/guard.sh"]
+CMD ["/app/run.sh"]
