@@ -1,8 +1,9 @@
 (udev-worker)
-wsl-pro-service
-systemd-udevd
+chronyd
+rsyslogd
 systemd
 systemd-journal
-chronyd
 systemd-resolve
-rsyslogd
+systemd-udevd
+wsl-pro-service
+yes
