@@ -1,2 +1,4 @@
 big.tmp
 .env
+data/*.csv
+data/*.log
