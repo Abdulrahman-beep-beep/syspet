@@ -1,5 +1,5 @@
 #!/bin/bash
-HIST=${1:-history.csv}
+HIST=${1:-samplehistory.csv}
 OUT=${2:-prediction.json}
 WINDOW=${WINDOW:-600}    
 HORIZON=1800            
