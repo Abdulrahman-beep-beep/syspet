@@ -1,5 +1,3 @@
-ps
-head
 (udev-worker)
 wsl-pro-service
 systemd-udevd
