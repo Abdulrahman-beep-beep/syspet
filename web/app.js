@@ -1,5 +1,5 @@
 const DATA_URL = "data/history.csv";
-const PREDICTION_URL = "data/prediction.txt";
+const PREDICTION_URL = "data/prediction.json";
 
 function parseCSV(text) {
     const lines = text.trim().split("\n");
@@ -60,10 +60,12 @@ function showAlerts(rows) {
 async function showPrediction() {
     const el = document.getElementById("prediction");
     try {
-    const res = await fetch(PREDICTION_URL + "?t=" + Date.now());
-    el.textContent = res.ok ? "Prediction: " + (await res.text()).trim() : "";
+        const res = await fetch(PREDICTION_URL + "?t=" + Date.now());
+        if (!res.ok) { el.textContent = ""; return; }
+        const p = await res.json();
+        el.textContent = (p.worried ? "Worried: " : "Next 30 min: ") + p.reason;
     } catch {
-    el.textContent = "";
+        el.textContent = "";
     }
 }
 
