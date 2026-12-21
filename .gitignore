@@ -1,3 +1,7 @@
 big.tmp
 .env
+ HEAD
 data/
+data/*.csv
+data/*.log
+ origin/main

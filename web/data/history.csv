@@ -1,0 +1,8 @@
+ts,iso_time,host,cpu_pct,mem_pct,disk_free_gb,load1,temp_c,extra,mood,alert
+1766250000,2026-12-20T21:20:00+02:00,syspet-vm,40.0,48.5,62.1,0.45,51.0,0,happy,none
+1766250005,2026-12-20T21:20:05+02:00,syspet-vm,10.0,40.0,62.1,0.20,50.0,0,sleeping,none
+1766250010,2026-12-20T21:20:10+02:00,syspet-vm,90.0,50.0,62.0,2.10,60.0,0,tired,CPU above 85%
+1766250015,2026-12-20T21:20:15+02:00,syspet-vm,50.0,90.0,62.0,0.80,60.0,0,hungry,RAM above 85%
+1766250020,2026-12-20T21:20:20+02:00,syspet-vm,50.0,50.0,8.0,0.80,60.0,0,worried,Disk free below 10 GB
+1766250025,2026-12-20T21:20:25+02:00,syspet-vm,50.0,50.0,60.0,0.80,85.0,0,feverish,Temp above 80C
+1766250030,2026-12-20T21:20:30+02:00,syspet-vm,50.0,50.0,60.0,0.80,55.0,1,scared,New USB device
