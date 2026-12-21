@@ -1,0 +1,5 @@
+1766250000|ports|high|new item: tcp:0.0.0.0:9999
+1766250060|usb|high|new item: 0781:5567
+1766250120|logins|medium|5 new failed logins
+1766250180|procs|medium|unknown process miner using 92% CPU
+1766250240|integrity|high|new item: guard/whitelist.txt
