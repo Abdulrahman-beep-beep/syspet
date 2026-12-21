@@ -74,16 +74,17 @@ check_usb() {
 
 
 check_cpu_procs() {
-  local seen="$DATA_DIR/procs.seen" name cpu
+  local seen="$DATA_DIR/procs.seen" cpu name
   touch "$seen"
-  while read -r name cpu; do
-    [ "${cpu%.*}" -ge "$CPU_LIMIT" ] || continue     
-    grep -qxF "$name" "$WHITELIST" && continue       
-    grep -qxF "$name" "$seen" && continue            
+  while read -r cpu name; do
+    case "$name" in ps|head|guard.sh) continue ;; esac   
+    [ "${cpu%.*}" -ge "$CPU_LIMIT" ] || continue         
+    grep -qxF "$name" "$WHITELIST" && continue          
+    grep -qxF "$name" "$seen" && continue                
     alert procs medium "unknown process $name using ${cpu}% CPU"
     echo "$name" >> "$seen"
-  done < <(ps -eo comm=,%cpu= --sort=-%cpu | head -5)
-}
+  done < <(ps -eo %cpu=,comm= --sort=-%cpu | head -6)
+} 
 
 
 check_file_integrity() {
