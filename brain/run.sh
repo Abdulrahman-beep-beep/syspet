@@ -10,7 +10,7 @@ if [ "${DISK_LOW_GB:-}" = auto ]; then
   DISK_MIN_GB=$(cat "${DATA_DIR:-/data}/disk_threshold" 2>/dev/null || echo 10)
 else DISK_MIN_GB=${DISK_LOW_GB:-10}; fi
 
-export CPU_MAX LOAD_MAX TEMP_MAX DISK_MIN_GBgit 
+export CPU_MAX LOAD_MAX TEMP_MAX DISK_MIN_GB 
 HIST=${HIST:-/data/history.csv}
 OUT=${OUT:-/data/prediction.json}
 

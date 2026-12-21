@@ -1,4 +1,11 @@
 services:
+  init:
+    image: alpine:3.21
+    user: root
+    command: sh -c "mkdir -p /data && chmod -R a+rwX /data"
+    volumes:
+      - ./data:/data
+
   collector:
     build:
       context: .
@@ -27,6 +34,9 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/host/root:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
 
   brain:
     build:
@@ -48,6 +58,9 @@ services:
     volumes:
       - ./data:/data
       - ./config:/config:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
 
   guard:
     build:
@@ -64,8 +77,14 @@ services:
       BASE_DIR: /data/baseline
       INTERVAL: "10"
       TMPDIR: /tmp
+    network_mode: host
+    pid: host
     volumes:
       - ./data:/data
+      - ./web:/app/web:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
 
   web:
     build:
@@ -82,3 +101,6 @@ services:
       - "8080:8080"
     volumes:
       - ./data:/usr/share/nginx/html/data:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
