@@ -1,2 +1,3 @@
-/etc/hosts
+guard/guard.sh
 guard/whitelist.txt
+web/index.html
