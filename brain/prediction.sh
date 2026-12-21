@@ -1,23 +1,28 @@
 #!/bin/bash
-HIST=${1:-samplehistory.csv}
+HIST=${1:-history.csv}
 OUT=${2:-prediction.json}
-N=20        
-STEPS=60    
+WINDOW=${WINDOW:-600}    
+HORIZON=1800            
 
-tail -n +2 "$HIST" | tail -n $N | awk -F, -v n=$N -v steps=$STEPS '
-function forecast(a,   i, half, older, recent) {
-  half = n / 2
-  for (i = 1; i <= half; i++) older += a[i]
-  for (i = half + 1; i <= n; i++) recent += a[i]
+tail -n +2 "$HIST" | tail -n 5000 | awk -F, -v window=$WINDOW -v horizon=$HORIZON '
+function forecast(a, s, n,   i, half, older, recent) {
+  half = int(n / 2)
+  for (i = s; i < s + half; i++) older += a[i]
+  for (i = s + n - half; i < s + n; i++) recent += a[i]
   older = older / half
   recent = recent / half
   return recent + (recent - older) / half * steps
 }
-{ cpu[NR]=$4; mem[NR]=$5; disk[NR]=$6; temp[NR]=$8 }
+{ ts[NR]=$1; cpu[NR]=$4; mem[NR]=$5; disk[NR]=$6; temp[NR]=$8 }
 END {
-  if (NR < n) { print "{\"worried\":false,\"reason\":\"not enough data\"}"; exit }
+  s = NR
+  while (s > 1 && ts[s-1] >= ts[NR] - window) s--     # first row inside the time window
+  n = NR - s + 1                                       # rows inside the window
+  if (n < 6) { print "{\"worried\":false,\"reason\":\"not enough data\"}"; exit }
+  interval = (ts[NR] - ts[s]) / (n - 1)                # seconds between rows
+  steps = horizon / interval                           # rows in the next 30 min
   worried = "true"
-  c = forecast(cpu); m = forecast(mem); d = forecast(disk); t = forecast(temp)
+  c = forecast(cpu, s, n); m = forecast(mem, s, n); d = forecast(disk, s, n); t = forecast(temp, s, n)
   if (c > 100) c = 100
   if (m > 100) m = 100
   if (c >= 85)      reason = sprintf("cpu is heading to %.0f%% in 30 min", c)
