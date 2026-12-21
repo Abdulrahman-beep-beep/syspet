@@ -10,14 +10,20 @@ Example:
 
 Thresholds:
 
-Scared         New unknown USB device appears (extra >= 1)
-Feverish       Temp reaches 80°C (temp_c >= 80)
-Tired          CPU reaches 85% (cpu_pct >= 85)
-Hungry         RAM reaches 85% (mem_pct >= 85)
-Worried        Free disk drops below 10 GB (disk_free_gb < 10)
-Sleeping       CPU stays under 15% (cpu_pct < 15)
-Happy          Everything else is normal 
+Rules are checked in this order; the first match wins.
 
+| Mood     | Rule                                     | Why                                        |
+|----------|------------------------------------------|--------------------------------------------|
+| Scared   | guard event in the last 60 s             | Long enough to notice (to be tested)       |
+| Feverish | temp_c >= 80                             | Starting value; our WSL run had no sensor  |
+| Tired    | cpu_pct >= 85 or load1 >= 8              | CPU stress: cpu 99.4-99.9, load up to 9.63 |
+| Hungry   | disk_free_gb < 10                        | Starting value; disk test still needed     |
+| Worried  | brain predicts trouble within 30 minutes | Warns us before a limit is reached         |
+| Sleeping | cpu_pct < 15 for 3 minutes               | Idle CPU in our run was 0.0-1.0            |
+| Happy    | everything else                          | Normal state                               |
+
+RAM alert: mem_pct >= 85 logs an alert but has no mood of its own (memory test still needed).
+These values come from one CPU run so far. We will revise them after every member's stress diary.
 
 
 Personality:
