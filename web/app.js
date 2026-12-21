@@ -18,20 +18,20 @@ async function loadRows() {
     return parseCSV(await res.text());
 }
 
-function fallbackMood(d) {
-    if (+d.extra >= 1)        return "scared";
-    if (+d.temp_c >= 80)      return "feverish";
-    if (+d.cpu_pct >= 85)     return "tired";
-    if (+d.mem_pct >= 85)     return "hungry";
-    if (+d.disk_free_gb < 10) return "worried";
-    if (+d.cpu_pct < 15)      return "sleeping";
+function fallbackMood(d, prediction) {
+    if (+d.extra >= 1)                return "scared";
+    if (+d.temp_c >= 80)              return "feverish";
+    if (+d.cpu_pct >= 85)             return "tired";
+    if (+d.disk_free_gb < 10)         return "hungry";
+    if (prediction && prediction.worried) return "worried";
+    if (+d.cpu_pct < 15)              return "sleeping";
     return "happy";
 }
 
-function showCurrent(d) {
+function showCurrent(d, prediction) {
     const forced = new URLSearchParams(location.search).get("mood");
     let mood = forced || d.mood;
-    if (!FACES[mood]) mood = fallbackMood(d);
+    if (!FACES[mood]) mood = fallbackMood(d, prediction);
 
     const face = document.getElementById("face");
     face.textContent = FACES[mood].art;
@@ -61,23 +61,25 @@ async function showPrediction() {
     const el = document.getElementById("prediction");
     try {
         const res = await fetch(PREDICTION_URL + "?t=" + Date.now());
-        if (!res.ok) { el.textContent = ""; return; }
+        if (!res.ok) { el.textContent = ""; return null; }
         const p = await res.json();
         el.textContent = (p.worried ? "Worried: " : "Next 30 min: ") + p.reason;
+        return p;
     } catch {
         el.textContent = "";
+        return null;
     }
 }
 
 async function refresh() {
+    const prediction = await showPrediction();
     try {
-    const rows = await loadRows();
-    showCurrent(rows[rows.length - 1]);   // آخر سطر = الحالة الحالية
-    showAlerts(rows);
+        const rows = await loadRows();
+        showCurrent(rows[rows.length - 1], prediction);
+        showAlerts(rows);
     } catch {
-    document.getElementById("says").textContent = "No data yet... collector asleep?";
+        document.getElementById("says").textContent = "No data yet... collector asleep?";
     }
-    showPrediction();
 }
 
 refresh();
