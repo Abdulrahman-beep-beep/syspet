@@ -109,8 +109,20 @@ AbdulrahmnaKarim:
 
 
 Extra Metric: 
-usb devices entries: It counts connected usb devices to spot hardware changes.
-Mood: scared (if a new unknown usb device shows up)
+folder count if there is extra folders it simulate high temprature.
+Mood: scared
 
 
-E. Report Style (TBD / face)--------------------------faces
+Report Style
+Page: web/report.html (reached from the link "Last hour report" on the live page).
+Same dark theme and monospace font as the live page, so it feels like the same pet.
+
+Layout, top to bottom:
+     Title "PATREEKY - Last Hour Report" and a link back to the live pet.
+     A status line: how many samples are shown, or a note if the last hour is empty.
+     Four cards: samples in the last hour, average CPU %, maximum CPU %, latest free disk (GB).
+     A line chart (inline SVG, no library) of cpu_pct over the last hour, scale 0-100.
+     A table of the latest 25 samples: time, host, CPU %, MEM %, disk GB, mood, alert.
+
+Data: reads data/history.csv, keeps rows from the last 3600 seconds, refreshes every 5 seconds.
+If there are no rows in the last hour, it shows the latest 30 rows instead.
